@@ -2,6 +2,9 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { Mail, Github, GraduationCap, Linkedin, ArrowUpRight } from 'lucide-react';
 import { EDUCATION, EXPERIENCE, NEWS, AWARD_GROUPS, PROFILE } from '../constants';
+import type { AwardItem } from '../types';
+
+const recentNews = [...NEWS].sort((first, second) => second.date.localeCompare(first.date)).slice(0, 5);
 
 const contacts = [
     { href: `mailto:${PROFILE.email}`, icon: Mail, label: 'Email', ext: false },
@@ -40,12 +43,56 @@ const formatRecipientCount = (count: number): string => {
     return `${words[count] ?? count}-time recipient`;
 };
 
-export const Home: React.FC = () => {
-    const featuredAwards = AWARD_GROUPS.flatMap((g) => g.awards).filter((a) => a.featured);
-    const regularGroups = AWARD_GROUPS
-        .map((g) => ({ ...g, awards: g.awards.filter((a) => !a.featured) }))
-        .filter((g) => g.awards.length > 0);
+const FeaturedAward: React.FC<{ award: AwardItem }> = ({ award }) => (
+    <li className="my-2 rounded-xl border border-line border-l-[3px] border-l-accent bg-surface px-4 py-3.5 shadow-soft transition-colors hover:bg-accent-soft/35">
+        <div className="grid grid-cols-[1fr] sm:grid-cols-[77px_1fr] gap-x-5 gap-y-1 items-baseline">
+            <span className="font-mono text-xs font-semibold text-accent sm:text-right">
+                {award.year}
+            </span>
+            <div className="min-w-0">
+                <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
+                    <h4 className="text-[15px] font-bold text-ink leading-snug">
+                        {award.page ? (
+                            <Link to={award.page} className="hover:text-accent hover:underline underline-offset-4 transition-colors">
+                                {award.title}
+                                <ArrowUpRight size={14} strokeWidth={2.25} className="inline-block ml-0.5 -mt-0.5 text-accent" />
+                            </Link>
+                        ) : award.title}
+                    </h4>
+                    {(award.page || award.links) && (
+                        <span className="sm:ml-auto flex flex-wrap gap-1.5">
+                            {award.page && (
+                                <Link
+                                    to={award.page}
+                                    className="px-2 py-px text-[11px] font-medium text-accent bg-accent-soft rounded border border-accent/25 hover:bg-[#dce7f8] hover:border-accent/45 transition-colors"
+                                >
+                                    Research direction
+                                </Link>
+                            )}
+                            {award.links?.map((link) => (
+                                <a
+                                    key={link.href}
+                                    href={link.href}
+                                    target="_blank"
+                                    rel="noreferrer"
+                                    className="px-2 py-px text-[11px] font-medium text-accent bg-accent-soft rounded border border-accent/25 hover:bg-[#dce7f8] hover:border-accent/45 transition-colors"
+                                >
+                                    {link.label}
+                                </a>
+                            ))}
+                        </span>
+                    )}
+                </div>
+                <p className="text-[13px] text-muted mt-1 leading-snug">
+                    <span className="font-medium text-ink/80">{award.issuer}</span>
+                    {award.description && <> · {award.description}</>}
+                </p>
+            </div>
+        </div>
+    </li>
+);
 
+export const Home: React.FC = () => {
     return (
         <div className="animate-rise">
             {/* Intro — fills the width */}
@@ -124,7 +171,7 @@ export const Home: React.FC = () => {
             <section className="mb-14">
                 <SectionTitle>News</SectionTitle>
                 <div>
-                    {NEWS.map((item) => (
+                    {recentNews.map((item) => (
                         <TimelineItem key={item.id} date={item.date}>
                             <p className="text-[14.5px] text-ink/85 leading-relaxed pt-2">{item.content}</p>
                         </TimelineItem>
@@ -136,66 +183,16 @@ export const Home: React.FC = () => {
             <section>
                 <SectionTitle>Selected Honors &amp; Awards</SectionTitle>
 
-                {featuredAwards.map((award) => (
-                    <div
-                        key={award.id}
-                        className="mb-7 rounded-xl border border-line border-l-[3px] border-l-accent bg-surface px-4 py-3.5 shadow-soft transition-colors hover:bg-accent-soft/35"
-                    >
-                        <div className="grid grid-cols-[1fr] sm:grid-cols-[77px_1fr] gap-x-5 gap-y-1 items-baseline">
-                            <span className="font-mono text-xs font-semibold text-accent sm:text-right">
-                                {award.year}
-                            </span>
-                            <div className="min-w-0">
-                                <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
-                                    <h3 className="text-[15px] font-bold text-ink leading-snug">
-                                        {award.page ? (
-                                            <Link to={award.page} className="hover:text-accent hover:underline underline-offset-4 transition-colors">
-                                                {award.title}
-                                                <ArrowUpRight size={14} strokeWidth={2.25} className="inline-block ml-0.5 -mt-0.5 text-accent" />
-                                            </Link>
-                                        ) : award.title}
-                                    </h3>
-                                    {(award.page || award.links) && (
-                                        <span className="sm:ml-auto flex flex-wrap gap-1.5">
-                                            {award.page && (
-                                                <Link
-                                                    to={award.page}
-                                                    className="px-2 py-px text-[11px] font-medium text-accent bg-accent-soft rounded border border-accent/25 hover:bg-[#dce7f8] hover:border-accent/45 transition-colors"
-                                                >
-                                                    Research direction
-                                                </Link>
-                                            )}
-                                            {award.links?.map((l) => (
-                                                <a
-                                                    key={l.href}
-                                                    href={l.href}
-                                                    target="_blank"
-                                                    rel="noreferrer"
-                                                    className="px-2 py-px text-[11px] font-medium text-accent bg-accent-soft rounded border border-accent/25 hover:bg-[#dce7f8] hover:border-accent/45 transition-colors"
-                                                >
-                                                    {l.label}
-                                                </a>
-                                            ))}
-                                        </span>
-                                    )}
-                                </div>
-                                <p className="text-[13px] text-muted mt-1 leading-snug">
-                                    <span className="font-medium text-ink/80">{award.issuer}</span>
-                                    {award.description && <> · {award.description}</>}
-                                </p>
-                            </div>
-                        </div>
-                    </div>
-                ))}
-
                 <div className="space-y-6">
-                    {regularGroups.map((group) => (
+                    {AWARD_GROUPS.map((group) => (
                         <div key={group.key}>
-                            <h3 className="font-arial text-[12px] font-bold uppercase tracking-widest text-ink/70 pb-1.5 mb-1 border-b border-line">
+                            <h3 className="mb-1 border-b border-line pb-1.5 font-arial text-base font-bold tracking-tight text-ink">
                                 {group.title}
                             </h3>
                             <ul className="divide-y divide-line">
-                                {group.awards.map((award) => (
+                                {group.awards.map((award) => award.featured ? (
+                                    <FeaturedAward key={award.id} award={award} />
+                                ) : (
                                     <li
                                         key={award.id}
                                         className="grid grid-cols-[72px_1fr] sm:grid-cols-[96px_1fr] gap-x-4 sm:gap-x-5 items-baseline py-2.5 px-2 -mx-2 rounded-lg hover:bg-accent-soft/45 transition-colors"

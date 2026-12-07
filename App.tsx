@@ -1,5 +1,5 @@
 import React, { useEffect, Suspense, lazy } from 'react';
-import { HashRouter, Routes, Route, useLocation } from 'react-router-dom';
+import { HashRouter, Navigate, Routes, Route, useLocation } from 'react-router-dom';
 import { TopBar } from './components/TopBar';
 import { Home } from './pages/Home';
 import { Publications } from './pages/Publications';
@@ -56,6 +56,7 @@ const App: React.FC = () => (
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/publications" element={<Publications />} />
+        <Route path="/projects/*" element={<Navigate to="/" replace />} />
         <Route path="/fellowship" element={<Fellowship />} />
         <Route
           path="/travel"

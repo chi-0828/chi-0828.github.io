@@ -6,6 +6,8 @@ import { Paper, PubTopic } from '../types';
 const resolve = (ids: string[]): Paper[] =>
     ids.map((id) => PAPERS.find((p) => p.id === id)).filter((p): p is Paper => Boolean(p));
 
+const resourceLabels = { pdf: 'PDF', code: 'Code', slides: 'Slides', arxiv: 'arXiv', poster: 'Poster' } as const;
+
 export const Publications: React.FC = () => (
     <div className="animate-rise">
         <h1 className="font-arial text-3xl font-bold tracking-tight text-ink mb-1">Publications</h1>
@@ -84,23 +86,23 @@ const PaperRow: React.FC<{ paper: Paper }> = ({ paper }) => (
                     {paper.note}
                 </span>
             )}
-            <span className="flex flex-wrap gap-1.5 ml-auto">
-                {paper.links.pdf && <LinkChip label="PDF" href={paper.links.pdf} />}
-                {paper.links.code && <LinkChip label="Code" href={paper.links.code} />}
-                {paper.links.slides && <LinkChip label="Slides" href={paper.links.slides} />}
-                {paper.links.arxiv && <LinkChip label="arXiv" href={paper.links.arxiv} />}
-                {paper.links.poster && <LinkChip label="Poster" href={paper.links.poster} />}
-            </span>
+            <div className="ml-auto flex flex-wrap gap-1.5">
+                {(Object.keys(resourceLabels) as (keyof typeof resourceLabels)[]).map((key) => {
+                    const href = paper.links[key];
+                    return href && <LinkChip key={key} label={resourceLabels[key]} href={href} paperTitle={paper.title} />;
+                })}
+            </div>
         </div>
     </li>
 );
 
-const LinkChip: React.FC<{ label: string; href: string }> = ({ label, href }) => (
+const LinkChip: React.FC<{ label: string; href: string; paperTitle: string }> = ({ label, href, paperTitle }) => (
     <a
         href={href}
         target="_blank"
         rel="noreferrer"
-        className="px-2 py-px text-[11px] font-medium text-muted bg-paper rounded border border-line hover:bg-accent-soft hover:text-accent hover:border-accent/30 transition-colors"
+        aria-label={`${label} — ${paperTitle} (opens in a new tab)`}
+        className="inline-flex min-h-8 items-center rounded border border-line bg-paper px-2.5 py-1 text-xs font-medium text-muted transition-colors hover:border-accent/30 hover:bg-accent-soft hover:text-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent"
     >
         {label}
     </a>

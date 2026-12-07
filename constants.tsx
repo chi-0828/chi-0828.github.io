@@ -290,7 +290,9 @@ export const PAPERS: Paper[] = [
         year: "2026",
         type: PaperType.JOURNAL,
         links: {
-            pdf: "https://ieeexplore.ieee.org/abstract/document/11741118"
+            pdf: "https://ieeexplore.ieee.org/abstract/document/11741118",
+            slides: "https://drive.google.com/file/d/15-XTrj4zLj9AEED0wmc335i8oRT9tWy3/view?usp=drive_link",
+            poster: "https://drive.google.com/file/d/1c8pYnzBtF5mktbmd8qul1hgEBsQcakI9/view?usp=drive_link"
         }
     },
     {
@@ -300,8 +302,9 @@ export const PAPERS: Paper[] = [
         venue: "IEEE Transactions on Computer-Aided Design of Integrated Circuits and Systems (TCAD), Integrated with CASES",
         year: "2026",
         type: PaperType.JOURNAL,
-        note: "To appear",
-        links: {}
+        links: {
+            pdf: "https://ieeexplore.ieee.org/document/11825527/"
+        }
     },
     {
         id: 'j4',
